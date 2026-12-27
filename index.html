@@ -641,10 +641,10 @@ var LS_HIST  = 'flh.v2.history';
 var LS_OLD_CARDS = 'flh.v3.cards';
 var LS_OLD2_CARDS = 'flh.v2.cards';
 var LS_SEED = 'flh.v4.seed';
-var SEED_VER = 19;
+var SEED_VER = 20;
 var HIST_MAX = 50;
 var APP_ID   = 'field-law-helper';
-var DATA_VER = 19;
+var DATA_VER = 20;
 var DISCLAIMER = '참고용 검색·메모 도구이며 법률 판단·유권해석이 아닙니다. 최종 적용 조문과 절차는 현행 법령 원문 및 공식 매뉴얼을 직접 확인하세요.';
 var LAW_BASE = 'https://www.law.go.kr/LSW/';
 var LAW_MAIN = LAW_BASE + 'main.html';
@@ -4766,6 +4766,24 @@ function makeSamples(){
       { caseNote: '공개 법령 [별표 1] 지문의 분류 기준(law.go.kr) 일반 참고 요약. 내부 기관 절차·장비 정보는 포함하지 않습니다.',
         articles: '[별표 1] 지문의 분류 — 1(궁상) · 2(갑종) · 3~6(을종) · 7~9(와상) · 0(절단·손상)',
         memo: '삼각도 0개=궁상문(1), 1개=제상문(갑종 2, 을종 내단~외단 융선수 7↓=3 / 8~11=4 / 12~14=5 / 15↑=6), 2개=와상문(내측4↑=7 / 3↓=8 / 외측4↑=9), 절단·손상=0. 동일인 대조는 끝점·분기점·점/섬·고리/눈의 상대 위치와 방향을 봅니다.' }),
+
+    CARD('sample-drug-driving', '약물운전 · 타액 간이시약 측정 · 측정불응 (2026. 4. 2. 개정 도로교통법)', '교통',
+      ['약물운전','약물 운전','마약운전','향정운전','수면제 운전','졸피뎀 운전','프로포폴 운전','타액검사','타액 간이시약','약물측정','약물 측정','약물측정거부','약물 측정불응','약물 측정거부','약물키트','도로교통법 제45조','제148조의2제4항','제148조의2제5항','제148조의2제6항'],
+      [
+        BL('도로교통법 제2조제35호 · 제45조제1항 · 제148조의2제5항 (약물운전) [시행 2026. 4. 2.]',
+          '마약·향정신성의약품·대마·환각물질 영향으로 정상 운전 우려 상태에서 운전 (PM 제외)',
+          '제45조①을 위반하여 약물(마약류·환각물질)의 영향으로 정상적으로 운전하지 못할 우려가 있는 상태에서 자동차등 또는 노면전차를 운전한 경우. 기존 3년/1천만 원에서 5년 이하 징역 또는 2,000만 원 이하 벌금으로 상향, 운전면허 필요적 취소(제93조①4호). 처방받은 향정 성분 수면제·안정제도 정상 운전 우려 시 해당.',
+          '5년 이하 징역 또는 2,000만 원 이하 벌금 + 운전면허 필요적 취소 (10년 내 재범: 2~6년 징역 / 1,000만~3,000만 원)',
+          '장기 5년 — 요건 충족 시 현행범인·긴급체포 검토'),
+        BL('도로교통법 제45조제2항·제3항 · 제148조의2제6항 (타액 간이시약 측정·측정불응)',
+          '타액 간이시약검사 측정 의무 · 불복 시 동의받아 혈액 채취 · 불응 시 측정불응죄',
+          '정상 운전 우려의 상당한 이유가 있으면 타액 간이시약검사 등으로 측정할 수 있고 운전자는 이에 응해야 합니다(제45조②). 결과 불복 시 운전자 동의를 받아 혈액 채취 등으로 재측정 가능(제45조③). 일반 키트는 개봉·유효기간·평평한 곳 확인 → 입안 스펀지 타액 충분 채취 → 삽입·판독시간 대기 → 대조선(C) 정상 발현 확인 순서이며 세부 절차는 공식 매뉴얼 기준입니다.',
+          '약물 측정불응: 5년 이하 징역 또는 2,000만 원 이하 벌금 + 면허 필요적 취소 (10년 내 재범: 1~6년 징역 / 500만~3,000만 원)',
+          '장기 5년 — 요건 충족 시 현행범인·긴급체포 검토')
+      ], 'https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032128547', '도로교통법 제45조 원문',
+      { caseNote: '도로교통법 [시행 2026. 4. 2.] [법률 제20864호 · 제21246호] 제2조35호·제45조·제93조·제148조의2④~⑥. 일반 공개 기준 요약이며 특정 기관 내부 키트·서식 정보는 미포함.',
+        articles: '도로교통법 제2조제35호 · 제45조제1~4항 · 제93조제1항제4호·제4호의2 · 제148조의2제4~6항',
+        memo: '2026. 4. 2.부터 약물운전·측정불응 모두 5년 이하 징역/2,000만 원 이하 벌금 + 면허 필요적 취소! 10년 내 재범은 약물운전 2~6년(1~3천만), 측정불응 1~6년(500만~3천만). PM(전동킥보드)은 제45조 제외.' }),
 
     CARD('sample-template', '생활 법률 검색 기록 틀', '기타',
       ['생활법률','법령검색','조문확인','일반','틀'],
@@ -9749,6 +9767,11 @@ function renderHit(c, tokens, opts){
   if(c.id === 'sample-fingerprint-guide'){
     h.push('<a href="./fingerprint-1page-max.png" target="_blank" rel="noopener noreferrer" style="display:block;margin:10px 0">' +
       '<img src="./fingerprint-1page-max.png" alt="지문 문형 · 분류번호 · 특징점 한눈에 보기" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--line);display:block"></a>' +
+      '<div style="font-size:.82rem;font-weight:700;color:var(--muted);margin:-4px 0 8px">※ 그림을 누르면 원본 크게 보기</div>');
+  }
+  if(c.id === 'sample-drug-driving'){
+    h.push('<a href="./drug-drive-1page-max.png" target="_blank" rel="noopener noreferrer" style="display:block;margin:10px 0">' +
+      '<img src="./drug-drive-1page-max.png" alt="약물운전 · 타액검사 한눈에 보기" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--line);display:block"></a>' +
       '<div style="font-size:.82rem;font-weight:700;color:var(--muted);margin:-4px 0 8px">※ 그림을 누르면 원본 크게 보기</div>');
   }
   /* 시행일 + 확인일 + 원문 링크 (간결 1줄) */
