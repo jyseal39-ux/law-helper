@@ -9596,12 +9596,10 @@ function chipBarHtml(c, tokens){
   var h = ['<div class="chip-bar" role="group" aria-label="근거·절차 펼쳐 보기">'];
   h.push(foldChip(c.id, 'cases', '⚖️ 판례·실무', nRev ? '(' + nRev + ')' : '(미확인)'));
   h.push(foldChip(c.id, 'misuse', '⚠️ 오적용·주의', nMisuse ? '(' + nMisuse + ')' : ''));
-  h.push(foldChip(c.id, 'steps', '📋 처리 절차', ''));
   h.push(foldChip(c.id, 'sms', '💬 안내 문자', ''));
   h.push('</div>');
   h.push(foldPanel(c.id, 'cases', renderCasesPanel(c, tokens)));
   h.push(foldPanel(c.id, 'misuse', renderMisusePanel(c, tokens)));
-  h.push(foldPanel(c.id, 'steps', renderStepsPanel(c, tokens)));
   h.push(foldPanel(c.id, 'sms', renderSmsPanel(c)));
   return h.join('');
 }
