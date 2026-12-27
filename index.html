@@ -598,10 +598,10 @@ var LS_HIST  = 'flh.v2.history';
 var LS_OLD_CARDS = 'flh.v3.cards';
 var LS_OLD2_CARDS = 'flh.v2.cards';
 var LS_SEED = 'flh.v4.seed';
-var SEED_VER = 6;
+var SEED_VER = 7;
 var HIST_MAX = 50;
 var APP_ID   = 'field-law-helper';
-var DATA_VER = 6;
+var DATA_VER = 7;
 var DISCLAIMER = '참고용 검색·메모 도구이며 법률 판단·유권해석이 아닙니다. 최종 적용 조문과 절차는 현행 법령 원문 및 공식 매뉴얼을 직접 확인하세요.';
 var LAW_BASE = 'https://www.law.go.kr/LSW/';
 var LAW_MAIN = LAW_BASE + 'main.html';
@@ -3465,24 +3465,38 @@ function renderStepsPanel(c, tokens){
   (c.checklist || []).forEach(function(x){ if(x.done) cDone++; });
   var sDone = 0;
   (c.steps || []).forEach(function(x){ if(x.done) sDone++; });
+  var total = (c.checklist || []).length + (c.steps || []).length;
+  var done = cDone + sDone;
   var h = [];
-  h.push('<div class="fold-title">📋 처리 절차 메모 <span class="memo-hint">(체크리스트 ' + cDone + '/' + (c.checklist || []).length + ' · 절차 ' + sDone + '/' + (c.steps || []).length + ')</span></div>');
-  h.push('<div class="field"><div class="field-label"><span>현장 확인 체크리스트</span>' +
-    (c.checklist.length ? '<span class="count">' + cDone + '/' + c.checklist.length + ' 완료</span>' : '') + '</div>');
-  if(c.checklist.length){
-    h.push('<ul class="checklist">' + c.checklist.map(function(it, i){
-      return '<li><label class="check-row' + (it.done ? ' done' : '') + '">' +
+  h.push('<div class="fold-title">📋 처리 메모 <span class="memo-hint">(' + done + '/' + total + ' 완료)</span></div>');
+  h.push('<div class="field"><div class="field-label"><span>현장 확인 · 단계별 처리</span>' +
+    (total ? '<span class="count">' + done + '/' + total + ' 완료</span>' : '') + '</div>');
+  if(total){
+    var items = [];
+    (c.checklist || []).forEach(function(it, i){
+      items.push('<li><label class="check-row' + (it.done ? ' done' : '') + '">' +
         '<input type="checkbox" data-check="' + i + '"' + (it.done ? ' checked' : '') + '>' +
-        '<span>' + hl(it.text, tokens) + '</span></label></li>';
-    }).join('') + '</ul>');
+        '<span>' + hl(it.text, tokens) + '</span></label></li>');
+    });
+    (c.steps || []).forEach(function(st, i){
+      items.push('<li><label class="check-row' + (st.done ? ' done' : '') + '">' +
+        '<input type="checkbox" data-step-check="' + i + '"' + (st.done ? ' checked' : '') + '>' +
+        '<span><strong>' + (i + 1) + '단계</strong> ' + (st.text ? hl(st.text, tokens) : '<span class="muted">(내용 없음)</span>') + '</span></label></li>');
+    });
+    h.push('<ul class="checklist">' + items.join('') + '</ul>');
   } else {
     h.push('<p class="muted small">등록된 체크 항목이 없습니다. “✏️ 수정”에서 한 줄에 하나씩 추가할 수 있습니다.</p>');
   }
   h.push('</div>');
-  h.push('<div class="field"><div class="field-label"><span>처리 절차 흐름</span>' +
-    (c.steps.length ? '<span class="count">' + sDone + '/' + c.steps.length + ' 완료</span>' : '') + '</div>');
-  h.push(renderSteps(c, tokens));
-  h.push('</div>');
+  if((c.steps || []).length){
+    var st0 = c.steps[0];
+    h.push('<div class="field" data-si="0"><div class="field-label"><span>장비 · 양식 · 프로그램 메모</span></div>' +
+      '<div class="step-extra">' +
+      extraFieldCard('사용 장비 / 도구', 'equipment', st0.equipment, PH_EQUIP) +
+      extraFieldCard('사용 양식 / 서식', 'form', st0.form, PH_FORM) +
+      '<div class="extra-field-full">' + extraFieldCard('사용 프로그램 / 시스템', 'system', st0.system, PH_SYS) + '</div>' +
+      '</div></div>');
+  }
   if(c.legalBasis) h.push('<div class="field"><div class="field-label"><span>📘 적용 법조</span></div><div class="field-body">' + hl(c.legalBasis, tokens) + '</div></div>');
   if(c.fine) h.push('<div class="field"><div class="field-label"><span>💰 범칙금 / 과태료</span></div><div class="field-body">' + hl(c.fine, tokens) + '</div></div>');
   if(c.penalty) h.push('<div class="field"><div class="field-label"><span>⚠️ 벌점 / 행정처분</span></div><div class="field-body">' + hl(c.penalty, tokens) + '</div></div>');
