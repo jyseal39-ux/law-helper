@@ -13,7 +13,8 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <title>현장 법령·처리요령 도우미</title>
 <!--
-  현장 법령·처리요령 도우미 v4.1 — 완전 오프라인 단독 HTML 파일 (맥락 검색 + 한 줄 결론 배지 + 현체/긴체 간편 칩 + 판례·오적용·절차 접힘 칩)
+  현장 법령·처리요령 도우미 v4.4 — 완전 오프라인 단독 HTML 파일 (맥락 검색 + 한 줄 결론 배지 + 현체/긴체 간편 칩 + 판례·오적용·절차·안내 문자 접힘 칩)
+  · v4.4 추가: 모든 카드 상세의 ‘💬 안내 문자’ 탭 — 카드의 검증된 법령 데이터로 신고자·민원인에게 보낼 쉬운 존댓말 안내 문자 초안을 자동 생성, 그 자리에서 수정·복사(1탭)·기본 문구 되돌리기
   · v4.1 추가(4장): 보복운전·특수협박·난폭운전 / 아파트·건물 CCTV 열람 요구 / 배우자·타인 차량 GPS 위치추적기 / 스토킹범죄·긴급응급조치·잠정조치 (샘플 48장)
   · 검색란 하나만 크게 두고, 입력 즉시 아래에 한 줄 결론 + 핵심 법령 카드 + 현체/긴체 칩이 바로 나옵니다.
   · 외부 전송·추적·CDN·폰트 로드 없음. 입력 내용은 이 브라우저(localStorage)에만 저장됩니다.
@@ -490,6 +491,21 @@ html[data-theme="contrast"] .arrest-chip{background:var(--surface);border-color:
   .arrest-chip{font-size:.92rem}
   .fold-chip{font-size:.8rem;padding:6px 10px}
 }
+
+/* ============ v4.4 💬 안내 문자 탭 ============ */
+.sms-panel .fold-title{margin-bottom:4px}
+.sms-hint{font-size:.82rem;font-weight:700;color:var(--muted);line-height:1.45;margin:0 0 8px}
+.sms-text{display:block;width:100%;max-width:100%;min-height:260px;padding:10px 12px;border:2px solid var(--line-strong);
+  border-radius:12px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:.95rem;font-weight:600;
+  line-height:1.6;resize:vertical;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap}
+.sms-text:focus{outline:3px solid var(--focus);outline-offset:2px}
+html[data-theme="contrast"] .sms-text{background:var(--surface-2);border-color:var(--primary);color:var(--ink)}
+.sms-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.sms-copy-btn{width:100%}
+.sms-copy-btn.is-copied{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+html[data-theme="contrast"] .sms-copy-btn.is-copied{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}
+.sms-reset-btn{align-self:flex-start;min-height:48px;padding:6px 12px;font-size:.86rem;border-radius:12px}
+.sms-note{margin-top:8px;font-size:.76rem;color:var(--muted);line-height:1.4}
 
 </style>
 </head>
@@ -2692,6 +2708,7 @@ var state = {
   inlineToken: 0,
   openPanels: {},
   openArrest: {},
+  smsDrafts: {},
   form: null,
   pendingImport: null,
   modal: null,
@@ -3428,6 +3445,92 @@ function foldPanel(cid, panel, inner){
   var open = isFoldOpen(cid, panel);
   return '<div class="fold-panel" id="fp-' + esc(cid) + '-' + panel + '" data-panel="' + panel + '"' + (open ? '' : ' hidden') + '>' + inner + '</div>';
 }
+
+/* ===================== v4.4 💬 신고자·민원인 안내 문자 초안 =====================
+   · 카드의 검증된 데이터(제목·핵심 안내·법령 조항·위반사항·처벌·범칙금·처리 절차 핵심)만 조합합니다.
+   · 특정 기관·신분·공직을 드러내는 단서 없이 중립적인 존댓말 안내문으로 만들고, 문의처는 빈 자리로 둡니다.
+   · 외부로 보내는 코드는 없습니다 — 사용자가 직접 복사해 붙여넣기만 합니다. */
+var SMS_GREETING = '안녕하세요. 문의하신 사안과 관련해 참고하실 수 있는 법령 및 절차를 안내드립니다.';
+var SMS_DISCLAIMER = '※ 본 문자는 일반적인 법령 정보 참고용이며, 실제 적용 법조·절차는 구체적 사실관계와 최신 법령 원문을 기준으로 확인해 주세요.';
+var SMS_MAX_BLOCKS = 3;
+var SMS_DEFAULT_GUIDE = '문의하신 사안의 일시·장소·관련자와 확인 가능한 사실을 정리해 주시면 확인에 도움이 됩니다.';
+
+function smsClean(x){ return s(x).replace(/\s+/g, ' ').trim(); }
+function smsStripMeta(law){
+  return smsClean(law).replace(/\s*\[시행[^\]]*\]/g, '').replace(/\s*\[법률[^\]]*\]/g, '').replace(/\s{2,}/g, ' ').trim();
+}
+function smsLawBase(c){
+  var blocks = c.legalBlocks || [];
+  for(var i = 0; i < blocks.length; i++){
+    var m = smsStripMeta(blocks[i].law).match(/^(.+?법(?:률)?)\s+제\s*\d/);
+    if(m) return m[1];
+  }
+  return '';
+}
+function smsLawLine(c, b){
+  var law = smsStripMeta(b.law);
+  if(!law) return '';
+  var base = smsLawBase(c);
+  if(base && /^제\s*\d/.test(law) && law.indexOf(base) !== 0) law = base + ' ' + law;   /* “제4조 …”처럼 법 이름이 빠진 조항 보완 */
+  return law;
+}
+/* 처리 절차(steps)에서 신고자·민원인께 안내할 핵심만 추려 부드러운 존댓말로 바꿉니다 */
+function smsGuideLines(c){
+  var out = [];
+  (c.steps || []).forEach(function(st){
+    var t = smsClean(st.text);
+    if(!t) return;
+    if(/위\s*5줄\s*블록|최종\s*확인일|정해진\s*절차에\s*따라\s*보고|당사자에게\s*안내하고|관계자\s*안내/.test(t)) return;
+    var cut = t.split(/\s+[—–]\s+/);
+    if(cut.length > 1) t = cut.slice(1).join(' ');
+    t = t.replace(/남깁니다\.?$/, '남겨 주세요.').replace(/합니다\.?$/, '해 주세요.');
+    if(t) out.push(t);
+  });
+  if(!out.length) out.push(SMS_DEFAULT_GUIDE);
+  return out;
+}
+function buildSmsDraft(c){
+  var lines = [SMS_GREETING, ''];
+  lines.push('■ ' + (smsClean(c.title) || '문의하신 사안'));
+  var summary = smsClean(c.verdict && c.verdict.reason);
+  if(summary) lines.push('', '▶ 핵심 안내', summary);
+  var blocks = (c.legalBlocks || []).filter(function(b){ return smsClean(b.law) || smsClean(b.act) || smsClean(b.pen); });
+  var shown = blocks.slice(0, SMS_MAX_BLOCKS);
+  if(shown.length){
+    lines.push('', '▶ 관련 법령');
+    shown.forEach(function(b, i){
+      var law = smsLawLine(c, b), act = smsClean(b.act), pen = smsClean(b.pen);
+      if(i > 0) lines.push('');
+      lines.push((i + 1) + '. ' + (law || '관련 법령'));
+      if(act) lines.push('   · 위반사항: ' + act);
+      if(pen) lines.push('   · 처벌·범칙금: ' + pen);
+    });
+    if(blocks.length > shown.length) lines.push('', '   ※ 그 밖의 세부 조항·금액은 아래 문의처로 문의해 주세요.');
+  } else {
+    lines.push('', '▶ 관련 법령', '문의하신 사안과 관련된 법령은 담당자 확인 후 안내드리겠습니다.');
+  }
+  lines.push('', '▶ 확인해 주실 사항');
+  smsGuideLines(c).forEach(function(g){ lines.push('· ' + g); });
+  lines.push('', '문의하실 내용이 있으시면 아래로 연락해 주세요.', '[담당자 / 문의처]', '', SMS_DISCLAIMER);
+  return lines.join('\n');
+}
+function currentSmsText(c){
+  if(state.smsDrafts && Object.prototype.hasOwnProperty.call(state.smsDrafts, c.id)) return state.smsDrafts[c.id];
+  return buildSmsDraft(c);
+}
+function renderSmsPanel(c){
+  var cid = esc(c.id);
+  var h = [];
+  h.push('<div class="fold-title">💬 신고자·민원인 안내 문자 (초안)</div>');
+  h.push('<p class="sms-hint">아래 초안을 그대로 보내거나 이 칸에서 바로 고쳐 쓴 뒤 복사해 주세요. 고친 문구는 이 화면에서만 유지되고, 페이지를 새로 열면 기본 초안으로 돌아갑니다.</p>');
+  h.push('<textarea class="sms-text" id="sms-' + cid + '" data-sms-text rows="12" spellcheck="false" aria-label="안내 문자 초안">' + esc(currentSmsText(c)) + '</textarea>');
+  h.push('<div class="sms-actions">' +
+    '<button type="button" class="btn btn-primary btn-big sms-copy-btn" data-action="sms-copy">📋 문자 복사하기</button>' +
+    '<button type="button" class="btn btn-ghost sms-reset-btn" data-action="sms-reset">🔄 기본 문구로 되돌리기</button>' +
+    '</div>');
+  h.push('<div class="sms-note">※ [담당자 / 문의처] 자리에 담당자 성명·연락처를 직접 적어 넣어 주세요. 문구는 카드의 법령 정보를 바탕으로 자동으로 채워집니다.</div>');
+  return h.join('');
+}
 function chipBarHtml(c, tokens){
   var rv = c.review || {};
   var nCases = (rv.cases || []).length, nPractice = (rv.practice || []).length, nMisuse = (rv.misuse || []).length;
@@ -3436,10 +3539,12 @@ function chipBarHtml(c, tokens){
   h.push(foldChip(c.id, 'cases', '⚖️ 판례·실무', nRev ? '(' + nRev + ')' : '(미확인)'));
   h.push(foldChip(c.id, 'misuse', '⚠️ 오적용·주의', nMisuse ? '(' + nMisuse + ')' : ''));
   h.push(foldChip(c.id, 'steps', '📋 처리 절차', ''));
+  h.push(foldChip(c.id, 'sms', '💬 안내 문자', ''));
   h.push('</div>');
   h.push(foldPanel(c.id, 'cases', renderCasesPanel(c, tokens)));
   h.push(foldPanel(c.id, 'misuse', renderMisusePanel(c, tokens)));
   h.push(foldPanel(c.id, 'steps', renderStepsPanel(c, tokens)));
+  h.push(foldPanel(c.id, 'sms', renderSmsPanel(c)));
   return h.join('');
 }
 /* v4: 처벌 줄은 절대 접지 않습니다 — 모든 법령 블록의 ‘처벌 : …’를 기본 화면에 그대로 표시 */
@@ -4170,6 +4275,7 @@ function saveCardForm(){
     draft.sampleKey = '';
     state.cards.unshift(draft);
   }
+  if(state.smsDrafts) delete state.smsDrafts[draft.id];
   saveCardsNow();
   closeModal();
   state.inlineEdit = null;
@@ -4287,6 +4393,7 @@ function deleteCard(id){
   for(var i = 0; i < state.cards.length; i++){ if(state.cards[i].id === id){ idx = i; break; } }
   if(idx < 0) return;
   var removed = state.cards.splice(idx, 1)[0];
+  if(state.smsDrafts) delete state.smsDrafts[id];
   saveCardsNow();
   renderActive();
   toast('카드 “' + (removed.title || '제목 없음') + '”을(를) 삭제했습니다.', {
@@ -4408,6 +4515,50 @@ function copyText(text, okMsg){
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(function(){ toast(okMsg || '복사했습니다.'); }, fallback);
   } else fallback();
+}
+
+/* v4.4 안내 문자 복사 — 클립보드 API 우선, 실패·iOS 웹뷰 등에서는 textarea select + execCommand 폴백 */
+function smsCopyFromPanel(cardEl, btn){
+  var ta = cardEl ? cardEl.querySelector('textarea[data-sms-text]') : null;
+  if(!ta){ toast('안내 문자 초안을 찾지 못했습니다.'); return; }
+  var text = ta.value;
+  if(!s(text).trim()){ toast('복사할 문구가 비어 있습니다.'); return; }
+  function flash(){
+    if(!btn || !document.contains(btn)) return;
+    btn.textContent = '복사됨 ✓';
+    btn.classList.add('is-copied');
+    setTimeout(function(){
+      if(document.contains(btn)){
+        btn.textContent = '📋 문자 복사하기';
+        btn.classList.remove('is-copied');
+      }
+    }, 1800);
+  }
+  function fallback(){
+    var ok = false;
+    try{
+      ta.focus();
+      ta.select();
+      try{ ta.setSelectionRange(0, text.length); }catch(e1){}
+      ok = document.execCommand('copy');
+    }catch(e){ ok = false; }
+    if(ok){
+      flash();
+      toast('안내 문자를 복사했습니다. 붙여넣기 하실 곳에 붙여 주세요.');
+    } else {
+      toast('복사가 안 되면 위 문구를 길게 눌러 직접 선택해 복사해 주세요.');
+    }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      navigator.clipboard.writeText(text).then(function(){
+        flash();
+        toast('안내 문자를 복사했습니다. 붙여넣기 하실 곳에 붙여 주세요.');
+      }, fallback);
+      return;
+    }catch(e){ /* 아래 폴백 */ }
+  }
+  fallback();
 }
 
 /* ===================== 확인 모달들 ===================== */
@@ -4619,6 +4770,16 @@ document.addEventListener('click', function(e){
 
   if(!cardId) return;
 
+  if(act === 'sms-copy'){ smsCopyFromPanel(cardEl, actEl); return; }
+  if(act === 'sms-reset'){
+    var scRes = findCard(cardId);
+    if(!scRes) return;
+    delete state.smsDrafts[cardId];
+    var staRes = cardEl.querySelector('textarea[data-sms-text]');
+    if(staRes){ staRes.value = buildSmsDraft(scRes); try{ staRes.focus(); }catch(err){} }
+    toast('기본 문구로 되돌렸습니다.');
+    return;
+  }
   if(act === 'fold-toggle'){
     var fPanel = actEl.getAttribute('data-fold') || '';
     var fKey = foldKey(cardId, fPanel);
@@ -4725,6 +4886,11 @@ document.addEventListener('change', function(e){
 document.addEventListener('input', function(e){
   var t = e.target;
   if(!t || !t.matches) return;
+  if(t.matches('textarea[data-sms-text]')){
+    var scEl = t.closest('.card');
+    if(scEl) state.smsDrafts[scEl.getAttribute('data-id')] = t.value;
+    return;
+  }
   if(t.id === 'fTitle' && t.value.trim()){
     var fe = $('formError');
     if(fe && !fe.hidden) fe.hidden = true;
