@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#0F1F38">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="법령도우미">
@@ -116,6 +119,8 @@ a{color:var(--primary)}
 .topbar{display:flex;align-items:center;gap:8px;padding:2px 0 4px}
 .topbar h1{font-size:1.02rem;line-height:1.25;letter-spacing:-.02em;flex:1;min-width:0;font-weight:900}
 .topbar .top-btn{flex:none}
+.topbar .btn-refresh{flex:none;font-size:.82rem;padding:6px 8px;white-space:nowrap}
+@media (max-width:420px){.topbar{gap:6px}}
 .settings-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .seg{display:inline-flex;border:2px solid var(--line-strong);border-radius:14px;overflow:hidden;background:var(--surface)}
 .seg-btn{min-height:48px;padding:6px 12px;border:0;border-right:2px solid var(--line-strong);
@@ -546,6 +551,7 @@ html[data-theme="contrast"] .sms-copy-btn.is-copied{background:var(--primary);bo
 <div id="app">
   <header class="topbar">
     <h1>⚖️ 현장 법령도우미</h1>
+    <button type="button" id="btnRefresh" class="btn btn-mid top-btn btn-refresh" onclick="forceRefreshApp()" aria-label="최신판으로 새로고침">🔄 최신판</button>
     <button type="button" class="btn btn-mid top-btn" data-action="open-settings" aria-label="글씨 크기·테마 설정 열기">⚙ 설정</button>
   </header>
 
@@ -11942,6 +11948,43 @@ function init(){
 }
 init();
 
+})();
+</script>
+<script>
+/* ── 자동 최신판 체크 (2026-12-28) ──────────────────────────────
+   앱을 수정해 배포할 때는 이 APP_VER 값과 같은 폴더 version.json의 "ver"을
+   같은 새 값(예: 20261228-v53)으로 함께 바꿔 주세요.
+   · localStorage 기록·메모·카드·설정은 절대 건드리지 않습니다.
+   · 오프라인·file://·네트워크 오류는 조용히 무시합니다. ── */
+var APP_VER = '20261228-v52';
+window.forceRefreshApp = function () {
+  location.replace(location.pathname + '?u=' + Date.now());
+};
+(function () {
+  var busy = false;
+  function checkAutoUpdate() {
+    if (busy) return;
+    if (location.protocol === 'file:') return; /* 오프라인 단독 파일 사용 시 요청 없이 조용히 통과 */
+    busy = true;
+    fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        busy = false;
+        if (!d || !d.ver || d.ver === APP_VER) return;
+        var flag = 'autoUpd_' + d.ver;
+        try {
+          if (sessionStorage.getItem(flag) === '1') return;
+          sessionStorage.setItem(flag, '1');
+        } catch (e) { return; }
+        location.replace(location.pathname + '?u=' + Date.now());
+      })
+      .catch(function () { busy = false; });
+  }
+  window.addEventListener('load', checkAutoUpdate);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') checkAutoUpdate();
+  });
+  if (document.readyState === 'complete') checkAutoUpdate();
 })();
 </script>
 </body>
