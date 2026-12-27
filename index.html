@@ -641,10 +641,10 @@ var LS_HIST  = 'flh.v2.history';
 var LS_OLD_CARDS = 'flh.v3.cards';
 var LS_OLD2_CARDS = 'flh.v2.cards';
 var LS_SEED = 'flh.v4.seed';
-var SEED_VER = 22;
+var SEED_VER = 23;
 var HIST_MAX = 50;
 var APP_ID   = 'field-law-helper';
-var DATA_VER = 22;
+var DATA_VER = 23;
 var DISCLAIMER = '참고용 검색·메모 도구이며 법률 판단·유권해석이 아닙니다. 최종 적용 조문과 절차는 현행 법령 원문 및 공식 매뉴얼을 직접 확인하세요.';
 var LAW_BASE = 'https://www.law.go.kr/LSW/';
 var LAW_MAIN = LAW_BASE + 'main.html';
@@ -9820,6 +9820,16 @@ function renderHit(c, tokens, opts){
   if(c.id === 'sample-fake-id'){
     h.push('<a href="./mobile-id-1page-max.png" target="_blank" rel="noopener noreferrer" style="display:block;margin:10px 0">' +
       '<img src="./mobile-id-1page-max.png" alt="모바일 신분증 진위 판별법 한눈에 보기" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--line);display:block"></a>' +
+      '<div style="font-size:.82rem;font-weight:700;color:var(--muted);margin:-4px 0 8px">※ 그림을 누르면 원본 크게 보기</div>');
+  }
+  if(c.id === 'sample-license-renew'){
+    h.push('<a href="./license-renewal-1page-max.png" target="_blank" rel="noopener noreferrer" style="display:block;margin:10px 0">' +
+      '<img src="./license-renewal-1page-max.png" alt="운전면허 갱신 서류·발급장소 한눈에 보기" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--line);display:block"></a>' +
+      '<div style="font-size:.82rem;font-weight:700;color:var(--muted);margin:-4px 0 8px">※ 그림을 누르면 원본 크게 보기</div>');
+  }
+  if(c.id === 'sample-apt-cctv'){
+    h.push('<a href="./cctv-minwon-1page-max.png" target="_blank" rel="noopener noreferrer" style="display:block;margin:10px 0">' +
+      '<img src="./cctv-minwon-1page-max.png" alt="CCTV 민원 한눈에 보기" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--line);display:block"></a>' +
       '<div style="font-size:.82rem;font-weight:700;color:var(--muted);margin:-4px 0 8px">※ 그림을 누르면 원본 크게 보기</div>');
   }
   /* 시행일 + 확인일 + 원문 링크 (간결 1줄) */
