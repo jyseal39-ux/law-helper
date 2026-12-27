@@ -550,7 +550,7 @@ html[data-theme="contrast"] .sms-copy-btn.is-copied{background:var(--primary);bo
 
 <div id="app">
   <header class="topbar">
-    <h1>⚖️ 현장 법령도우미</h1>
+    <h1>⚖️ 법령도우미</h1>
     <button type="button" id="btnRefresh" class="btn btn-mid top-btn btn-refresh" onclick="forceRefreshApp()" aria-label="최신판으로 새로고침">🔄 최신판</button>
     <button type="button" class="btn btn-mid top-btn" data-action="open-settings" aria-label="글씨 크기·테마 설정 열기">⚙ 설정</button>
   </header>
@@ -562,7 +562,7 @@ html[data-theme="contrast"] .sms-copy-btn.is-copied{background:var(--primary);bo
         <div class="searchbox">
           <span class="s-ico" aria-hidden="true">🔍</span>
           <input id="searchInput" type="search" inputmode="search" enterkeyhint="search"
-                 placeholder="궁금한 상황을 그대로 입력하세요"
+                 placeholder="상황을 그대로 입력"
                  aria-label="궁금한 상황·질문 검색" autocomplete="off" spellcheck="false" maxlength="60">
           <button type="button" class="btn btn-icon btn-ghost" id="clearSearch" data-action="clear-search" aria-label="검색어 지우기">✕</button>
         </div>
@@ -632,7 +632,7 @@ html[data-theme="contrast"] .sms-copy-btn.is-copied{background:var(--primary);bo
     <span class="tab-ico" aria-hidden="true">🔍</span><span>검색</span>
   </button>
   <button type="button" class="tab" role="tab" id="tab-cards" data-tab="cards" aria-selected="false" aria-controls="view-cards">
-    <span class="tab-ico" aria-hidden="true">📚</span><span>라이브러리</span>
+    <span class="tab-ico" aria-hidden="true">📚</span><span>목록</span>
   </button>
   <button type="button" class="tab" role="tab" id="tab-laws" data-tab="laws" aria-selected="false" aria-controls="view-laws">
     <span class="tab-ico" aria-hidden="true">⚖️</span><span>법령</span>
@@ -11956,7 +11956,7 @@ init();
    같은 새 값(예: 20261228-v53)으로 함께 바꿔 주세요.
    · localStorage 기록·메모·카드·설정은 절대 건드리지 않습니다.
    · 오프라인·file://·네트워크 오류는 조용히 무시합니다. ── */
-var APP_VER = '20261228-v54';
+var APP_VER = '20261228-v55';
 window.forceRefreshApp = function () {
   location.replace(location.pathname + '?u=' + Date.now());
 };
