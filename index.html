@@ -641,10 +641,10 @@ var LS_HIST  = 'flh.v2.history';
 var LS_OLD_CARDS = 'flh.v3.cards';
 var LS_OLD2_CARDS = 'flh.v2.cards';
 var LS_SEED = 'flh.v4.seed';
-var SEED_VER = 23;
+var SEED_VER = 24;
 var HIST_MAX = 50;
 var APP_ID   = 'field-law-helper';
-var DATA_VER = 23;
+var DATA_VER = 24;
 var DISCLAIMER = '참고용 검색·메모 도구이며 법률 판단·유권해석이 아닙니다. 최종 적용 조문과 절차는 현행 법령 원문 및 공식 매뉴얼을 직접 확인하세요.';
 var LAW_BASE = 'https://www.law.go.kr/LSW/';
 var LAW_MAIN = LAW_BASE + 'main.html';
@@ -1724,7 +1724,7 @@ function makeSamples(){
         articles: '형법 제283조①(협박)·제284조(특수협박)·제311조(모욕)·제312조①(친고죄) · 도로교통법 제46조의3(난폭운전 금지)·제151조의2(벌칙)·제19조(안전거리·진로변경·급제동 금지) · 형사소송법 제307조②' }),
 
     CARD('sample-apt-cctv', '아파트·건물 CCTV 열람 요구 (차량 파손 등)', '생활민원',
-      ['CCTV','CCTV 열람','CCTV열람','씨씨티비','관리실','관리사무소','아파트','주민','내차','내 차','차량 파손','열람','영상 열람','개인정보 열람','열람 요구','경찰 동행','비식별화','모자이크','마스킹','영상정보','폐쇄회로','집 앞 CCTV','현관 CCTV','개인 CCTV','CCTV 설치','이웃 CCTV'],
+      ['CCTV','CCTV 열람','CCTV열람','씨씨티비','관리실','관리실 열람','관리실이 보여','그냥 보여주면','보여줘도','아파트','주민','내차','내 차','차량 파손','열람','영상 열람','개인정보 열람','열람 요구','경찰 동행','비식별화','모자이크','마스킹','영상정보','폐쇄회로','집 앞 CCTV','현관 CCTV','개인 CCTV','CCTV 설치','이웃 CCTV','촬영 금지'],
       [
         BL('개인정보 보호법 제4조 · 제35조 · 제75조 [시행 2026. 9. 11.] [법률 제21445호]',
           '본인·내 차가 찍힌 CCTV 영상 열람 요구 — 경찰 동행 없이도 요구 가능',
@@ -9828,8 +9828,8 @@ function renderHit(c, tokens, opts){
       '<div style="font-size:.82rem;font-weight:700;color:var(--muted);margin:-4px 0 8px">※ 그림을 누르면 원본 크게 보기</div>');
   }
   if(c.id === 'sample-apt-cctv'){
-    h.push('<a href="./cctv-minwon-1page-max.png" target="_blank" rel="noopener noreferrer" style="display:block;margin:10px 0">' +
-      '<img src="./cctv-minwon-1page-max.png" alt="CCTV 민원 한눈에 보기" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--line);display:block"></a>' +
+    h.push('<a href="./cctv-minwon-1page-max.png?v=2" target="_blank" rel="noopener noreferrer" style="display:block;margin:10px 0">' +
+      '<img src="./cctv-minwon-1page-max.png?v=2" alt="CCTV 민원 · 관리실 열람 한눈에 보기" style="width:100%;height:auto;border-radius:14px;border:2px solid var(--line);display:block"></a>' +
       '<div style="font-size:.82rem;font-weight:700;color:var(--muted);margin:-4px 0 8px">※ 그림을 누르면 원본 크게 보기</div>');
   }
   /* 시행일 + 확인일 + 원문 링크 (간결 1줄) */
