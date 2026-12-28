@@ -653,10 +653,10 @@ var LS_HIST  = 'flh.v2.history';
 var LS_OLD_CARDS = 'flh.v3.cards';
 var LS_OLD2_CARDS = 'flh.v2.cards';
 var LS_SEED = 'flh.v4.seed';
-var SEED_VER = 28;
+var SEED_VER = 29;
 var HIST_MAX = 50;
 var APP_ID   = 'field-law-helper';
-var DATA_VER = 28;
+var DATA_VER = 29;
 var DISCLAIMER = '참고용 검색·메모 도구이며 법률 판단·유권해석이 아닙니다. 최종 적용 조문과 절차는 현행 법령 원문 및 공식 매뉴얼을 직접 확인하세요.';
 var LAW_BASE = 'https://www.law.go.kr/LSW/';
 var LAW_MAIN = LAW_BASE + 'main.html';
@@ -1015,8 +1015,8 @@ function makeSamples(){
       ], SRC_DLT, EFF_DLT,
       { caseNote: '인명사고 시 교통사고처리 특례법 제3조제2항 단서 제1호 (12대 중과실 · 신호위반 포함)' }),
 
-    CARD('sample-centerline', '중앙선 침범 · 통행구분 위반', '교통',
-      ['중앙선','중앙선침범','통행구분','역주행','추월','황색실선'],
+    CARD('sample-centerline', '중앙선 침범 · 역주행 · 통행구분 위반', '교통',
+      ['중앙선','중앙선침범','통행구분','역주행','차가 역주행','역주행하고 있다','역주행 차량','고속도로 역주행','추월','황색실선','거꾸로'],
       [
         BL('도로교통법 제13조 제1항~제3항·제5항 · 시행령 별표 8 제5호 / 시행규칙 별표 28 제8호',
           '중앙선 침범, 통행구분 위반',
@@ -1024,7 +1024,7 @@ function makeSamples(){
           '범칙금: 승합 7만 원 · 승용 6만 원 · 이륜 4만 원 · 자전거등 3만 원 / 벌점 30점(통행구분 위반(중앙선 침범에 한함), 별표 28 제8호) · 보도침범·보도 횡단방법 위반은 벌점 10점(별표 28 제20호)',
           ARR_T + ' / 고속도로·자동차전용도로·중앙분리대가 있는 도로에서 고의 위반 시 100만원 이하 벌금 또는 구류(제153조제2항제1호)')
       ], SRC_DLT, EFF_DLT,
-      { caseNote: '인명사고 시 교통사고처리 특례법 제3조제2항 단서 제2호(12대 중과실 · 제13조제3항 중앙선 침범)' }),
+      { caseNote: '인명사고 시 교통사고처리 특례법 제3조제2항 단서 제2호(12대 중과실 · 제13조제3항 중앙선 침범). 고속도로 횡단·유턴·후진은 도로교통법 제62조·제154조제6호(30만 원 이하 벌금·구류). 현장 안전: 추격·가로막기 금지 → 비상등·갓길 대피 → 112 + 고속도로면 도로공사 1588-2504 동시 신고.' }),
 
     CARD('sample-speed', '속도위반 (과속)', '교통',
       ['속도위반','과속','제한속도','단속','속도','스피드카메라'],
@@ -11961,7 +11961,7 @@ init();
    같은 새 값(예: 20261228-v53)으로 함께 바꿔 주세요.
    · localStorage 기록·메모·카드·설정은 절대 건드리지 않습니다.
    · 오프라인·file://·네트워크 오류는 조용히 무시합니다. ── */
-var APP_VER = '20261228-v56';
+var APP_VER = '20261228-v57';
 window.forceRefreshApp = function () {
   location.replace(location.pathname + '?u=' + Date.now());
 };
